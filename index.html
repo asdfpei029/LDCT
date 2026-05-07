@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LDCT 肺結節追蹤查詢</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #f2f0eb;
+  --surface: #faf9f6;
+  --card: #ffffff;
+  --border: #e0ddd6;
+  --text: #1a1a1a;
+  --sub: #6b6560;
+  --primary: #1d3557;
+  --primary-light: #e8edf4;
+  --accent: #457b9d;
+  --green: #2d6a4f;
+  --green-bg: #d8f3dc;
+  --yellow: #7b5e00;
+  --yellow-bg: #fff3cd;
+  --orange: #8b3a00;
+  --orange-bg: #ffe8d6;
+  --red: #6d1a1a;
+  --red-bg: #fde8e8;
+  --purple: #4a2070;
+  --purple-bg: #ede7f6;
+  --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.10);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'IBM Plex Sans TC',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+}
+
+/* HEADER */
+.header{
+  background:var(--primary);
+  color:#fff;
+  padding:20px 24px 18px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  position:sticky;
+  top:0;
+  z-index:100;
+  box-shadow:0 2px 12px rgba(0,0,0,0.18);
+}
+.header-icon{
+  width:40px;height:40px;
+  background:rgba(255,255,255,0.15);
+  border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.header-title{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;letter-spacing:0.01em;}
+.header-sub{font-size:12px;opacity:0.7;margin-top:2px;}
+.header-badge{
+  margin-left:auto;
+  background:rgba(255,255,255,0.18);
+  border:1px solid rgba(255,255,255,0.3);
+  border-radius:20px;
+  padding:4px 12px;
+  font-size:11px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+
+/* LAYOUT */
+.container{max-width:980px;margin:0 auto;padding:24px 16px 60px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+
+/* CARD */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:24px;
+  box-shadow:var(--shadow);
+}
+.card-title{
+  font-family:'DM Serif Display',serif;
+  font-size:18px;
+  font-weight:400;
+  color:var(--primary);
+  margin-bottom:20px;
+  padding-bottom:12px;
+  border-bottom:2px solid var(--primary-light);
+  display:flex;align-items:center;gap:8px;
+}
+
+/* NODULE LIST */
+.nodule-list{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
+.nodule-item{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  position:relative;
+}
+.nodule-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.nodule-label{
+  font-size:13px;font-weight:700;
+  color:var(--primary);
+  background:var(--primary-light);
+  padding:3px 10px;border-radius:20px;
+}
+.nodule-remove{
+  background:none;border:none;
+  color:#aaa;font-size:18px;
+  cursor:pointer;padding:2px 6px;
+  border-radius:4px;
+  transition:color 0.2s,background 0.2s;
+}
+.nodule-remove:hover{color:var(--red);background:#fde8e8;}
+
+/* FORM ELEMENTS */
+.field{margin-bottom:14px;}
+.field-label{
+  display:block;
+  font-size:12px;font-weight:700;
+  color:var(--sub);
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+  margin-bottom:6px;
+}
+.field-label span{
+  font-weight:400;text-transform:none;
+  letter-spacing:0;color:#999;font-size:11px;
+}
+select,input[type=number]{
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:10px 12px;
+  font-size:14px;
+  font-family:'IBM Plex Sans TC',sans-serif;
+  background:#fff;
+  color:var(--text);
+  appearance:none;
+  -webkit-appearance:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6560' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+select:focus,input[type=number]:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(69,123,157,0.15);
+}
+.size-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.size-unit{
+  display:flex;align-items:center;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+}
+.size-unit input{border:none;box-shadow:none;}
+.size-unit span{
+  padding:0 10px;
+  font-size:13px;color:var(--sub);
+  border-left:1px solid var(--border);
+  background:var(--bg);
+  height:100%;
+  display:flex;align-items:center;
+}
+.avg-display{
+  font-size:12px;color:var(--accent);
+  margin-top:4px;font-weight:600;
+}
+
+/* TOGGLE ROW */
+.toggle-row{
+  display:flex;gap:8px;flex-wrap:wrap;
+  margin-top:6px;
+}
+.toggle-btn{
+  border:1.5px solid var(--border);
+  background:#fff;
+  color:var(--sub);
+  border-radius:20px;
+  padding:6px 14px;
+  font-size:13px;
+  font-family:'IBM Plex Sans TC',sans-serif;
+  cursor:pointer;
+  transition:all 0.15s;
+  font-weight:500;
+}
+.toggle-btn.active{
+  border-color:var(--primary);
+  background:var(--primary);
+  color:#fff;
+}
+.toggle-btn:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+
+/* INFO BOX */
+.info-box{
+  background:var(--yellow-bg);
+  border-left:4px solid #f0c040;
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:10px 14px;
+  font-size:13px;
+  color:var(--yellow);
+  margin-bottom:14px;
+  display:none;
+}
+.info-box.show{display:block;}
+
+/* DIVIDER */
+.divider{
+  border:none;border-top:1px dashed var(--border);
+  margin:16px 0;
+}
+
+/* BUTTONS */
+.btn-primary{
+  width:100%;
+  background:var(--primary);
+  color:#fff;
+  border:none;
+  border-radius:var(--radius-sm);
+  padding:13px;
+  font-size:15px;
+  font-weight:700;
+  font-family:'IBM Plex Sans TC',sans-serif;
+  cursor:pointer;
+  transition:all 0.2s;
+  letter-spacing:0.02em;
+}
+.btn-primary:hover{background:#16304a;transform:translateY(-1px);box-shadow:0 4px 16px rgba(29,53,87,0.25);}
+.btn-secondary{
+  width:100%;
+  background:#fff;
+  color:var(--sub);
+  border:1.5px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:11px;
+  font-size:14px;
+  font-weight:600;
+  font-family:'IBM Plex Sans TC',sans-serif;
+  cursor:pointer;
+  transition:all 0.2s;
+  margin-top:8px;
+}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+.btn-add{
+  width:100%;
+  background:var(--primary-light);
+  color:var(--primary);
+  border:1.5px dashed var(--accent);
+  border-radius:var(--radius-sm);
+  padding:10px;
+  font-size:13px;
+  font-weight:700;
+  font-family:'IBM Plex Sans TC',sans-serif;
+  cursor:pointer;
+  transition:all 0.2s;
+  margin-bottom:14px;
+}
+.btn-add:hover{background:#dce6f0;}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;}
+.btn-row .btn-primary,.btn-row .btn-secondary{margin:0;}
+
+/* RESULT AREA */
+.result-placeholder{
+  text-align:center;padding:48px 20px;
+  color:#bbb;
+}
+.result-placeholder .icon{font-size:48px;margin-bottom:12px;}
+.result-placeholder p{font-size:14px;}
+
+/* RESULT CONTENT */
+.result-content{display:none;}
+.rads-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  border-radius:var(--radius-sm);
+  padding:12px 20px;
+  font-size:22px;font-weight:700;
+  margin-bottom:16px;
+  width:100%;
+}
+.rads-badge .rads-num{font-family:'DM Serif Display',serif;font-size:32px;}
+.rads-badge .rads-label{font-size:14px;font-weight:600;line-height:1.3;}
+.rads-1{background:var(--green-bg);color:var(--green);}
+.rads-2{background:var(--green-bg);color:var(--green);}
+.rads-3{background:var(--yellow-bg);color:var(--yellow);}
+.rads-4a{background:var(--orange-bg);color:var(--orange);}
+.rads-4b{background:var(--red-bg);color:var(--red);}
+.rads-4x{background:var(--red-bg);color:var(--red);}
+.rads-0{background:var(--purple-bg);color:var(--purple);}
+
+.section-label{
+  font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--sub);
+  margin:16px 0 8px;
+}
+.rec-block{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:14px 16px;
+  margin-bottom:10px;
+}
+.rec-source{
+  display:inline-block;
+  font-size:10px;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.06em;
+  padding:2px 8px;
+  border-radius:20px;
+  margin-bottom:8px;
+}
+.src-nhia{background:#d4edda;color:#155724;}
+.src-lungrads{background:#cce5ff;color:#004085;}
+.rec-text{font-size:14px;line-height:1.75;color:var(--text);}
+
+.multi-note{
+  background:var(--primary-light);
+  border-left:4px solid var(--primary);
+  border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+  padding:10px 14px;
+  font-size:13px;
+  color:var(--primary);
+  margin-bottom:12px;
+}
+
+.copy-area{
+  background:#f8f8f8;
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  padding:12px 14px;
+  font-size:13px;
+  line-height:1.8;
+  color:var(--text);
+  white-space:pre-wrap;
+  word-break:break-all;
+}
+.btn-copy{
+  width:100%;
+  margin-top:8px;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:var(--radius-sm);
+  padding:9px;
+  font-size:13px;
+  font-weight:700;
+  font-family:'IBM Plex Sans TC',sans-serif;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.btn-copy:hover{background:#336d8a;}
+.btn-copy.copied{background:var(--green);}
+
+/* HIDDEN */
+.hidden{display:none!important;}
+
+/* DISCLAIMER */
+.disclaimer{
+  margin-top:20px;
+  padding:14px 16px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  font-size:12px;
+  color:var(--sub);
+  line-height:1.7;
+}
+
+/* RESPONSIVE */
+@media(max-width:720px){
+  .grid{grid-template-columns:1fr;}
+  .header-badge{display:none;}
+  .header-title{font-size:18px;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🫁</div>
+  <div>
+    <div class="header-title">LDCT 肺結節追蹤查詢</div>
+    <div class="header-sub">Lung Nodule Follow-up Decision Aid</div>
+  </div>
+  <div class="header-badge">114年版 · Lung-RADS v2022</div>
+</div>
+
+<div class="container">
+  <div class="grid">
+
+    <!-- LEFT: INPUT -->
+    <div class="card">
+      <div class="card-title">
+        ✏️ 結節資料輸入
+      </div>
+
+      <!-- NODULE LIST -->
+      <div class="nodule-list" id="noduleList"></div>
+
+      <button class="btn-add" id="addNoduleBtn">＋ 新增結節 Add Nodule</button>
+
+      <!-- GLOBAL CONDITIONS -->
+      <div class="field">
+        <label class="field-label">臨床情境 Clinical Context</label>
+        <div class="toggle-row" id="contextToggle">
+          <button class="toggle-btn active" data-val="no">無特殊 Normal</button>
+          <button class="toggle-btn" data-val="inflammation">疑感染/發炎 Suspected Infection</button>
+          <button class="toggle-btn" data-val="immunocomp">免疫低下 Immunocompromised</button>
+        </div>
+      </div>
+
+      <div class="info-box" id="inflammationInfo">
+        ⚠️ 依 Lung-RADS Note 10：懷疑感染/發炎時，建議先分類為 Category 0，1–3 個月內再次追蹤 LDCT，再依後續影像重新分類。
+      </div>
+      <div class="info-box" id="immunocompInfo" style="background:#ede7f6;border-left-color:#9c27b0;color:#4a2070;">
+        ⚠️ 依 Lung-RADS Note 10：免疫低下病人新出現結節，更傾向先歸 Category 0（疑感染），1–3 個月追蹤後再重新分類。
+      </div>
+
+      <hr class="divider"/>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="calcBtn">產生建議 →</button>
+        <button class="btn-secondary" id="resetBtn">重設 Reset</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div class="card">
+      <div class="card-title">
+        📋 追蹤建議
+      </div>
+
+      <div class="result-placeholder" id="resultPlaceholder">
+        <div class="icon">🔍</div>
+        <p>輸入結節資料後<br/>按「產生建議」查看結果</p>
+      </div>
+
+      <div class="result-content" id="resultContent">
+        <!-- dynamic -->
+      </div>
+
+      <div class="disclaimer">
+        本工具依據：① 衛福部國健署《胸部LDCT肺癌篩檢指引》114/04/22 第3版（主）② ACR Lung-RADS® v2022（副）。僅供臨床參考，正式醫療決策仍須結合影像判讀與臨床判斷。
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===================== DATA / LOGIC =====================
+
+var nodules = [];
+var noduleCounter = 0;
+var globalContext = 'no';
+
+// Lung-RADS v2022 Classification
+function classifyLungRADS(n) {
+  var type = n.type;
+  var mode = n.mode;
+  var size = n.size; // mean diameter
+  var solid = n.solidPart;
+  var changed = n.changed; // 'stable','grow','new_nodule'
+  var growGt15 = n.growGt15; // bool
+  var risk = n.risk;
+  var calcified = n.calcified;
+  var fat = n.fat;
+  var spiculated = n.spiculated;
+
+  // Benign features
+  if (calcified || fat) return {cat:'2', desc:'良性特徵 Benign features'};
+
+  if (type === 'solid') {
+    if (mode === 'new') {
+      if (size < 6) return {cat:'2', desc:'Solid nodule < 6 mm at baseline'};
+      if (size >= 6 && size < 8) return {cat:'3', desc:'Solid nodule ≥ 6 to < 8 mm at baseline'};
+      if (size >= 8 && size < 15) return {cat:'4A', desc:'Solid nodule ≥ 8 to < 15 mm at baseline'};
+      if (size >= 15) return {cat:'4B', desc:'Solid nodule ≥ 15 mm at baseline'};
+    }
+    if (mode === 'followup') {
+      if (changed === 'stable' || !growGt15) {
+        if (size < 6) return {cat:'2', desc:'Solid nodule stable < 6 mm'};
+        if (size >= 6 && size < 8) return {cat:'2', desc:'Solid nodule stable ≥ 6 to < 8 mm'};
+        if (size >= 8 && size < 15) return {cat:'3', desc:'Solid nodule stable ≥ 8 mm (was 4A, now stable)'};
+        if (size >= 15) return {cat:'4B', desc:'Solid nodule ≥ 15 mm'};
+      }
+      if (changed === 'grow' && growGt15) {
+        if (size < 8) return {cat:'4A', desc:'Solid nodule growing < 8 mm'};
+        if (size >= 8) return {cat:'4B', desc:'Solid nodule growing ≥ 8 mm'};
+      }
+      if (changed === 'grow' && !growGt15) {
+        // slow growing solid
+        return {cat:'4B', desc:'Slow growing solid nodule (多次篩檢生長，但12個月內增幅 ≤ 1.5 mm)'};
+      }
+    }
+  }
+
+  if (type === 'partsolid') {
+    if (mode === 'new') {
+      if (size < 6) return {cat:'2', desc:'Part-solid nodule total < 6 mm at baseline'};
+      if (size >= 6) {
+        if (solid === null || solid === undefined) return {cat:'?', desc:'請輸入實心成分大小'};
+        if (solid < 6) return {cat:'3', desc:'Part-solid ≥ 6 mm, solid component < 6 mm at baseline'};
+        if (solid >= 6 && solid < 8) return {cat:'4A', desc:'Part-solid ≥ 6 mm, solid component ≥ 6 to < 8 mm at baseline'};
+        if (solid >= 8) return {cat:'4B', desc:'Part-solid, solid component ≥ 8 mm at baseline'};
+      }
+    }
+    if (mode === 'followup') {
+      if (changed === 'stable') {
+        if (size < 6) return {cat:'2', desc:'Part-solid stable < 6 mm'};
+        if (size >= 6 && solid < 6) return {cat:'2', desc:'Part-solid stable, solid component < 6 mm'};
+        if (size >= 6 && solid >= 6 && solid < 8) return {cat:'3', desc:'Part-solid stable, solid component 6–<8 mm'};
+      }
+      if (changed === 'grow' || changed === 'new_nodule') {
+        if (size < 6) return {cat:'3', desc:'Part-solid new/growing < 6 mm total'};
+        if (size >= 6 && solid < 4) return {cat:'4A', desc:'Part-solid new/growing solid component < 4 mm'};
+        if (size >= 6 && solid >= 4 && solid < 8) return {cat:'4A', desc:'Part-solid new/growing solid component 4–<8 mm'};
+        if (size >= 6 && solid >= 8) return {cat:'4B', desc:'Part-solid new/growing solid component ≥ 8 mm'};
+      }
+    }
+  }
+
+  if (type === 'nonsolid') {
+    if (mode === 'new') {
+      if (size < 30) return {cat:'2', desc:'Non-solid (GGN) < 30 mm at baseline'};
+      return {cat:'3', desc:'Non-solid (GGN) ≥ 30 mm at baseline'};
+    }
+    if (mode === 'followup') {
+      if (changed === 'stable') {
+        if (size < 30) return {cat:'2', desc:'Non-solid (GGN) stable < 30 mm'};
+        return {cat:'2', desc:'Non-solid (GGN) ≥ 30 mm stable or slowly growing'};
+      }
+      if (changed === 'grow' && growGt15) {
+        if (size < 30) return {cat:'3', desc:'Non-solid (GGN) growing, < 30 mm'};
+        return {cat:'4A', desc:'Non-solid (GGN) ≥ 30 mm growing'};
+      }
+      if (changed === 'new_nodule') {
+        return {cat:'3', desc:'Non-solid (GGN) new nodule appeared'};
+      }
+    }
+  }
+
+  if (type === 'airway') {
+    if (n.airwayLevel === 'subsegmental') {
+      return {cat:'2', desc:'Airway nodule subsegmental – benign or infectious'};
+    }
+    if (n.airwayLevel === 'segmental') {
+      if (mode === 'new') return {cat:'4A', desc:'Airway nodule segmental or more proximal at baseline'};
+      if (changed === 'stable') return {cat:'4B', desc:'Airway nodule segmental – persistent, recommend bronchoscopy'};
+      if (changed === 'grow') return {cat:'4B', desc:'Airway nodule segmental – growing'};
+    }
+  }
+
+  if (type === 'cyst') {
+    var cystType = n.cystType;
+    if (cystType === 'thin') return {cat:'1', desc:'Thin-walled cyst – benign, not classified in Lung-RADS'};
+    if (cystType === 'thick') {
+      if (mode === 'new') return {cat:'4A', desc:'Thick-walled cyst at baseline'};
+      if (changed === 'grow') return {cat:'4B', desc:'Thick-walled cyst with growing wall thickness/nodularity'};
+    }
+    if (cystType === 'multilocular') {
+      if (mode === 'new') return {cat:'4A', desc:'Multilocular cyst at baseline'};
+      if (changed === 'grow') return {cat:'4B', desc:'Growing multilocular cyst'};
+    }
+  }
+
+  return {cat:'?', desc:'無法判斷，請確認輸入'};
+}
+
+// 4X upgrade check
+function checkFourX(rads, n) {
+  if ((rads.cat === '3' || rads.cat.startsWith('4')) && n.spiculated) {
+    return '4X';
+  }
+  return rads.cat;
+}
+
+// NHIA Recommendation
+function nhiaRec(n, radsCat) {
+  var type = n.type;
+  var mode = n.mode;
+  var size = n.size;
+  var solid = n.solidPart;
+  var changed = n.changed;
+  var growGt15 = n.growGt15;
+  var risk = n.risk;
+
+  if (type === 'solid') {
+    if (mode === 'new') {
+      if (size < 6) return '每年 1 次 LDCT 追蹤。';
+      if (size >= 6 && size < 8) return '6 個月內 LDCT 追蹤。';
+      if (size >= 8) {
+        if (risk === 'high') return '轉介胸腔科評估，傾向手術切除或切片（高風險）。';
+        return '轉介胸腔科評估。低風險：3 個月內 LDCT 追蹤 → 無變化則 6 個月後追蹤 → 穩定則每年 1 次；有變化則手術評估。';
+      }
+    }
+    if (mode === 'followup') {
+      if (!growGt15) {
+        if (size < 6) return '每年 1 次 LDCT 追蹤（穩定）。';
+        if (size >= 6 && size < 8) return '穩定，維持每年 1 次 LDCT 追蹤。';
+        if (size >= 8) return '穩定，繼續追蹤；依個案決定間隔。';
+      }
+      if (growGt15) {
+        return '結節增大 > 1.5 mm，轉介胸腔科評估；' + (risk === 'high' ? '高風險傾向手術。' : '低風險 3 個月後 LDCT。');
+      }
+    }
+  }
+
+  if (type === 'partsolid') {
+    if (mode === 'new') {
+      if (size < 6) return '每年 1 次 LDCT 追蹤。';
+      if (size >= 6 && solid < 6) return '6 個月內 LDCT 追蹤。';
+      if (size >= 6 && solid >= 6 && solid < 8) return '3 個月內 LDCT 追蹤。';
+      if (size >= 6 && solid >= 8) {
+        if (risk === 'high') return '轉介胸腔科，傾向手術切除或切片（高風險）。';
+        return '轉介胸腔科評估。低風險：3 個月內 LDCT 追蹤，良性確認後每年追蹤。';
+      }
+    }
+    if (mode === 'followup') {
+      if (changed === 'stable') {
+        if (size < 6) return '每年 1 次 LDCT 追蹤（穩定）。';
+        if (size >= 6 && solid < 6) return '每年 1 次 LDCT 追蹤（穩定）。';
+        if (size >= 6 && solid >= 6 && solid < 8) return '6 個月內 LDCT 追蹤；若無變化則改為每年 1 次。';
+      }
+      if (changed === 'grow' || changed === 'new_nodule') {
+        if (size < 6) return '6 個月內 LDCT 追蹤。';
+        if (size >= 6 && solid < 4) return '3 個月內 LDCT 追蹤。';
+        if (size >= 6 && solid >= 4) {
+          if (risk === 'high') return '轉介胸腔科，傾向手術切除或切片（高風險）。';
+          return '轉介胸腔科評估。低風險：3 個月內 LDCT 追蹤；良性後每年追蹤。';
+        }
+      }
+    }
+  }
+
+  if (type === 'nonsolid') {
+    if (mode === 'new') {
+      if (size < 20) return '每年 1 次 LDCT 追蹤。';
+      return '6 個月內 LDCT 追蹤；若出現實心成分，改按部分實質結節原則處置。';
+    }
+    if (mode === 'followup') {
+      if (changed === 'stable') {
+        if (size < 20) return '每年 1 次 LDCT 追蹤（穩定）。';
+        return '6 個月內 LDCT 追蹤；無變化則改為每年 1 次。';
+      }
+      if (changed === 'new_nodule') {
+        if (size < 20) return '每年 1 次 LDCT 追蹤。';
+        if (size >= 20) {
+          if (risk === 'high') return '轉介胸腔科，考慮手術切除或切片。';
+          return '轉介胸腔科評估；方案A：每年追蹤，方案B：手術/切片，良性後每年追蹤。';
+        }
+      }
+      if (changed === 'grow' && growGt15) {
+        if (size < 20) return '6 個月內 LDCT 追蹤。';
+        if (size >= 20) {
+          if (risk === 'high') return '轉介胸腔科，考慮手術切除或切片。';
+          return '轉介胸腔科評估；方案A：6 個月內追蹤，方案B：手術/切片，良性後每年追蹤。';
+        }
+      }
+    }
+  }
+
+  if (type === 'airway') {
+    if (n.airwayLevel === 'subsegmental') return '1 個月內 LDCT 追蹤（若劇烈咳嗽應立即安排）；若未消退，安排支氣管鏡檢查。';
+    return '轉介胸腔科評估；若持續存在，建議支氣管鏡檢查。';
+  }
+
+  if (type === 'cyst') {
+    if (n.cystType === 'thin') return '薄壁囊腫屬良性，無需特殊追蹤。';
+    return '依非典型肺囊腫原則追蹤；若有惡性特徵，轉介胸腔科評估。';
+  }
+
+  return '請確認輸入條件。';
+}
+
+// Lung-RADS Management text
+function lungradsManagement(cat) {
+  var map = {
+    '1': '12-month screening LDCT',
+    '2': '12-month screening LDCT',
+    '3': '6-month LDCT',
+    '4A': '3-month LDCT; PET/CT may be considered if ≥ 8 mm solid nodule or solid component',
+    '4B': 'Diagnostic chest CT ± contrast; PET/CT if ≥ 8 mm solid component; tissue sampling and/or referral for further clinical evaluation',
+    '4X': 'Same as category 4 with expedited workup; referral for further evaluation',
+    '0': '1–3 month LDCT (re-evaluate after infection/inflammation resolves)',
+    '?': '—'
+  };
+  return map[cat] || '—';
+}
+
+// Badge color class
+function badgeClass(cat) {
+  var map = {'1':'rads-1','2':'rads-2','3':'rads-3','4A':'rads-4a','4B':'rads-4b','4X':'rads-4x','0':'rads-0'};
+  return map[cat] || 'rads-2';
+}
+
+// Category Chinese label
+function catLabel(cat) {
+  var map = {
+    '0':'不完整 Incomplete',
+    '1':'陰性 Negative',
+    '2':'良性 Benign',
+    '3':'可能良性 Probably Benign',
+    '4A':'可疑 Suspicious',
+    '4B':'高度可疑 Very Suspicious',
+    '4X':'額外惡性特徵 Additional Malignant Features',
+    '?':'無法判斷'
+  };
+  return map[cat] || cat;
+}
+
+// Highest risk category
+var catOrder = ['1','2','3','4A','4B','4X','0','?'];
+function highestCat(cats) {
+  var best = '1';
+  cats.forEach(function(c){
+    if(catOrder.indexOf(c) > catOrder.indexOf(best)) best = c;
+  });
+  return best;
+}
+
+// ===================== DOM / UI =====================
+
+function createNoduleUI(id, num) {
+  var div = document.createElement('div');
+  div.className = 'nodule-item';
+  div.id = 'nodule-' + id;
+  div.innerHTML =
+    '<div class="nodule-header">' +
+      '<span class="nodule-label">結節 ' + num + ' Nodule ' + num + '</span>' +
+      (num > 1 ? '<button class="nodule-remove" onclick="removeNodule(' + id + ')">✕</button>' : '<span></span>') +
+    '</div>' +
+
+    '<div class="field">' +
+      '<label class="field-label">情境 Context</label>' +
+      '<select id="mode-' + id + '" onchange="updateNoduleUI(' + id + ')">' +
+        '<option value="new">初次篩檢發現 New/Baseline</option>' +
+        '<option value="followup">已知結節追蹤 Follow-up</option>' +
+      '</select>' +
+    '</div>' +
+
+    '<div class="field">' +
+      '<label class="field-label">結節類型 Nodule Type</label>' +
+      '<select id="type-' + id + '" onchange="updateNoduleUI(' + id + ')">' +
+        '<option value="solid">實質結節 Solid nodule</option>' +
+        '<option value="partsolid">部分實質結節 Part-solid nodule</option>' +
+        '<option value="nonsolid">非實質/純毛玻璃 Non-solid / Pure GGN</option>' +
+        '<option value="airway">氣道結節 Airway nodule</option>' +
+        '<option value="cyst">非典型肺囊腫 Atypical pulmonary cyst</option>' +
+      '</select>' +
+    '</div>' +
+
+    '<div class="field" id="sizeField-' + id + '">' +
+      '<label class="field-label">結節大小 Size <span>（長軸 × 短軸，自動計算平均）</span></label>' +
+      '<div class="size-row">' +
+        '<div class="size-unit"><input type="number" id="long-' + id + '" step="0.1" min="0" placeholder="長軸 Long" oninput="calcAvg(' + id + ')"/><span>mm</span></div>' +
+        '<div class="size-unit"><input type="number" id="short-' + id + '" step="0.1" min="0" placeholder="短軸 Short" oninput="calcAvg(' + id + ')"/><span>mm</span></div>' +
+      '</div>' +
+      '<div class="avg-display" id="avg-' + id + '"></div>' +
+    '</div>' +
+
+    '<div class="field hidden" id="solidPartField-' + id + '">' +
+      '<label class="field-label">實心成分大小 Solid Component Size</label>' +
+      '<div class="size-unit"><input type="number" id="solidPart-' + id + '" step="0.1" min="0" placeholder="實心部分 mm"/><span>mm</span></div>' +
+    '</div>' +
+
+    '<div class="field hidden" id="airwayField-' + id + '">' +
+      '<label class="field-label">氣道位置 Airway Level</label>' +
+      '<select id="airwayLevel-' + id + '">' +
+        '<option value="segmental">節支氣管或更近端 Segmental or more proximal</option>' +
+        '<option value="subsegmental">亞節支氣管 Subsegmental</option>' +
+      '</select>' +
+    '</div>' +
+
+    '<div class="field hidden" id="cystField-' + id + '">' +
+      '<label class="field-label">囊腫類型 Cyst Type</label>' +
+      '<select id="cystType-' + id + '">' +
+        '<option value="thin">薄壁囊腫 Thin-walled (< 2mm, benign)</option>' +
+        '<option value="thick">厚壁囊腫 Thick-walled (≥ 2mm)</option>' +
+        '<option value="multilocular">多房囊腫 Multilocular cyst</option>' +
+      '</select>' +
+    '</div>' +
+
+    '<div class="field hidden" id="followupField-' + id + '">' +
+      '<label class="field-label">追蹤結果 Follow-up Finding</label>' +
+      '<select id="changed-' + id + '" onchange="updateNoduleUI(' + id + ')">' +
+        '<option value="stable">穩定/無變化 Stable</option>' +
+        '<option value="grow">結節增大 Growth</option>' +
+        '<option value="new_nodule">出現新結節 New nodule appeared</option>' +
+      '</select>' +
+    '</div>' +
+
+    '<div class="field hidden" id="growField-' + id + '">' +
+      '<label class="field-label">增大幅度 Growth Amount</label>' +
+      '<div class="toggle-row" id="growToggle-' + id + '">' +
+        '<button class="toggle-btn active" data-val="yes" onclick="setToggle(\'growToggle-' + id + '\',this)">增大 > 1.5 mm ✓</button>' +
+        '<button class="toggle-btn" data-val="no" onclick="setToggle(\'growToggle-' + id + '\',this)">增大 ≤ 1.5 mm（緩慢生長）</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="field">' +
+      '<label class="field-label">特殊影像特徵 Imaging Features</label>' +
+      '<div class="toggle-row">' +
+        '<button class="toggle-btn" data-key="calcified" onclick="toggleFeature(this,' + id + ')">鈣化 Calcified</button>' +
+        '<button class="toggle-btn" data-key="fat" onclick="toggleFeature(this,' + id + ')">含脂肪 Fat</button>' +
+        '<button class="toggle-btn" data-key="spiculated" onclick="toggleFeature(this,' + id + ')">毛刺 Spiculated (→4X)</button>' +
+      '</div>' +
+    '</div>' +
+
+    '<div class="field">' +
+      '<label class="field-label">病人風險分層 Risk Stratification</label>' +
+      '<div class="toggle-row" id="riskToggle-' + id + '">' +
+        '<button class="toggle-btn active" data-val="low" onclick="setToggle(\'riskToggle-' + id + '\',this)">低風險 Low risk</button>' +
+        '<button class="toggle-btn" data-val="high" onclick="setToggle(\'riskToggle-' + id + '\',this)">高風險 High risk</button>' +
+      '</div>' +
+    '</div>';
+
+  return div;
+}
+
+function addNodule() {
+  noduleCounter++;
+  var num = nodules.length + 1;
+  var id = noduleCounter;
+  nodules.push({id: id});
+  var list = document.getElementById('noduleList');
+  list.appendChild(createNoduleUI(id, num));
+}
+
+function removeNodule(id) {
+  var el = document.getElementById('nodule-' + id);
+  if (el) el.remove();
+  nodules = nodules.filter(function(n){ return n.id !== id; });
+  // Re-label
+  var items = document.querySelectorAll('.nodule-item');
+  items.forEach(function(item, i) {
+    var label = item.querySelector('.nodule-label');
+    if (label) label.textContent = '結節 ' + (i+1) + ' Nodule ' + (i+1);
+  });
+}
+
+function updateNoduleUI(id) {
+  var mode = document.getElementById('mode-' + id).value;
+  var type = document.getElementById('type-' + id).value;
+  var changedEl = document.getElementById('changed-' + id);
+  var changed = changedEl ? changedEl.value : 'stable';
+
+  setHidden('solidPartField-' + id, type !== 'partsolid');
+  setHidden('airwayField-' + id, type !== 'airway');
+  setHidden('cystField-' + id, type !== 'cyst');
+  setHidden('sizeField-' + id, type === 'airway' || type === 'cyst');
+  setHidden('followupField-' + id, mode !== 'followup');
+  setHidden('growField-' + id, mode !== 'followup' || changed === 'stable');
+}
+
+function setHidden(id, hide) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  if (hide) el.classList.add('hidden');
+  else el.classList.remove('hidden');
+}
+
+function calcAvg(id) {
+  var l = parseFloat(document.getElementById('long-' + id).value);
+  var s = parseFloat(document.getElementById('short-' + id).value);
+  var avgEl = document.getElementById('avg-' + id);
+  if (isFinite(l) && isFinite(s)) {
+    var avg = ((l + s) / 2).toFixed(1);
+    avgEl.textContent = '平均直徑 Mean diameter = ' + avg + ' mm';
+  } else if (isFinite(l)) {
+    avgEl.textContent = '請輸入短軸以計算平均';
+  } else {
+    avgEl.textContent = '';
+  }
+}
+
+function toggleFeature(btn, id) {
+  btn.classList.toggle('active');
+}
+
+function setToggle(groupId, btn) {
+  var group = document.getElementById(groupId);
+  if (!group) return;
+  group.querySelectorAll('.toggle-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+// Context toggle
+document.getElementById('contextToggle').querySelectorAll('.toggle-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.getElementById('contextToggle').querySelectorAll('.toggle-btn').forEach(function(b){ b.classList.remove('active'); });
+    this.classList.add('active');
+    globalContext = this.dataset.val;
+    document.getElementById('inflammationInfo').classList.toggle('show', globalContext === 'inflammation');
+    document.getElementById('immunocompInfo').classList.toggle('show', globalContext === 'immunocomp');
+  });
+});
+
+// ===================== CALCULATE =====================
+
+function getNoduleData(id) {
+  var type = document.getElementById('type-' + id).value;
+  var mode = document.getElementById('mode-' + id).value;
+  var longV = parseFloat(document.getElementById('long-' + id).value);
+  var shortV = parseFloat(document.getElementById('short-' + id).value);
+  var avg = (isFinite(longV) && isFinite(shortV)) ? (longV + shortV) / 2 : (isFinite(longV) ? longV : null);
+
+  var solidPart = null;
+  if (type === 'partsolid') {
+    var sp = parseFloat(document.getElementById('solidPart-' + id).value);
+    solidPart = isFinite(sp) ? sp : null;
+  }
+
+  var changed = 'stable', growGt15 = true;
+  if (mode === 'followup') {
+    var changedEl = document.getElementById('changed-' + id);
+    changed = changedEl ? changedEl.value : 'stable';
+    if (changed === 'grow') {
+      var growGroup = document.getElementById('growToggle-' + id);
+      var activeBtn = growGroup ? growGroup.querySelector('.toggle-btn.active') : null;
+      growGt15 = activeBtn ? activeBtn.dataset.val === 'yes' : true;
+    }
+  }
+
+  var riskGroup = document.getElementById('riskToggle-' + id);
+  var riskBtn = riskGroup ? riskGroup.querySelector('.toggle-btn.active') : null;
+  var risk = riskBtn ? riskBtn.dataset.val : 'low';
+
+  var features = document.querySelectorAll('#nodule-' + id + ' [data-key]');
+  var calcified = false, fat = false, spiculated = false;
+  features.forEach(function(btn) {
+    if (btn.classList.contains('active')) {
+      if (btn.dataset.key === 'calcified') calcified = true;
+      if (btn.dataset.key === 'fat') fat = true;
+      if (btn.dataset.key === 'spiculated') spiculated = true;
+    }
+  });
+
+  var airwayLevel = 'segmental';
+  if (type === 'airway') {
+    var alEl = document.getElementById('airwayLevel-' + id);
+    airwayLevel = alEl ? alEl.value : 'segmental';
+  }
+
+  var cystType = 'thin';
+  if (type === 'cyst') {
+    var ctEl = document.getElementById('cystType-' + id);
+    cystType = ctEl ? ctEl.value : 'thin';
+  }
+
+  return {
+    id: id, type: type, mode: mode, size: avg,
+    solidPart: solidPart, changed: changed, growGt15: growGt15,
+    risk: risk, calcified: calcified, fat: fat, spiculated: spiculated,
+    airwayLevel: airwayLevel, cystType: cystType
+  };
+}
+
+function getNodeSummaryText(n, rads, nhia) {
+  var typeLabel = {solid:'實質結節 Solid',partsolid:'部分實質結節 Part-solid',nonsolid:'非實質結節 Non-solid GGN',airway:'氣道結節 Airway',cyst:'肺囊腫 Cyst'};
+  var modeLabel = n.mode === 'new' ? '初次篩檢' : '追蹤';
+  var sizeStr = n.size !== null ? n.size.toFixed(1) + ' mm' : '—';
+  return typeLabel[n.type] + '，' + modeLabel + '，大小 ' + sizeStr + '\nLung-RADS ' + rads + '\n' + nhia;
+}
+
+function calculate() {
+  var items = document.querySelectorAll('.nodule-item');
+  if (items.length === 0) {
+    alert('請先新增至少一顆結節。');
+    return;
+  }
+
+  // Special context
+  if (globalContext === 'inflammation') {
+    showInflammationResult();
+    return;
+  }
+
+  var results = [];
+  var ids = [];
+  items.forEach(function(item) {
+    var id = parseInt(item.id.replace('nodule-', ''));
+    ids.push(id);
+  });
+
+  ids.forEach(function(id) {
+    var n = getNoduleData(id);
+    var rads = classifyLungRADS(n);
+    var finalCat = checkFourX(rads, n);
+    var nhia = nhiaRec(n, finalCat);
+    var mgmt = lungradsManagement(finalCat);
+    results.push({n: n, rads: rads, finalCat: finalCat, nhia: nhia, mgmt: mgmt});
+  });
+
+  // Find highest risk
+  var cats = results.map(function(r){ return r.finalCat; });
+  var highest = highestCat(cats);
+  var primaryResult = results.find(function(r){ return r.finalCat === highest; }) || results[0];
+
+  renderResult(results, primaryResult, highest);
+}
+
+function showInflammationResult() {
+  var html =
+    '<div class="rads-badge rads-0"><span class="rads-num">0</span><div class="rads-label">不完整 Incomplete<br/><small>疑感染/發炎</small></div></div>' +
+    '<div class="section-label">🇹🇼 國健署建議</div>' +
+    '<div class="rec-block"><span class="rec-source src-nhia">國健署 NHIA</span><div class="rec-text">懷疑感染或發炎：依指引優先安排 <strong>1–3 個月內 LDCT</strong> 追蹤。追蹤後再依影像表現重新分類結節並決定後續處置。</div></div>' +
+    '<div class="section-label">📌 Lung-RADS v2022</div>' +
+    '<div class="rec-block"><span class="rec-source src-lungrads">Lung-RADS v2022 Note 10</span><div class="rec-text">Suspected infectious or inflammatory findings → Category 0 with 1–3 month follow-up LDCT. Re-classify after follow-up imaging.</div></div>' +
+    '<div class="section-label">📋 可複製建議文字</div>' +
+    '<div class="copy-area" id="copyText">LDCT 結節評估：疑似感染/發炎。\n建議 1–3 個月內再次安排 LDCT 追蹤，追蹤後依影像重新評估分類。\n（依據：國健署LDCT指引 114/04/22 第3版、Lung-RADS v2022 Note 10）</div>' +
+    '<button class="btn-copy" onclick="copyText()">複製建議文字 Copy</button>';
+
+  showResult(html);
+}
+
+function renderResult(results, primary, highest) {
+  var isMulti = results.length > 1;
+  var html = '';
+
+  // Multi-nodule note
+  if (isMulti) {
+    html += '<div class="multi-note">📌 共 ' + results.length + ' 顆結節，以最高風險類別為主分類。多發性結節依各自型態套用指引。</div>';
+  }
+
+  // Main badge
+  html += '<div class="rads-badge ' + badgeClass(highest) + '"><span class="rads-num">' + highest + '</span><div class="rads-label">' + catLabel(highest) + '<br/><small>' + (primary.rads.desc || '') + '</small></div></div>';
+
+  // Individual nodule summary (multi)
+  if (isMulti) {
+    html += '<div class="section-label">各結節分類 Individual Nodules</div>';
+    results.forEach(function(r, i) {
+      var sizeStr = r.n.size !== null ? r.n.size.toFixed(1) + ' mm' : '—';
+      html += '<div style="font-size:13px;color:var(--sub);margin-bottom:4px;">結節' + (i+1) + '：' + sizeStr + ' → <strong style="color:var(--text)">Lung-RADS ' + r.finalCat + '</strong></div>';
+    });
+  }
+
+  // NHIA Recommendation
+  html += '<div class="section-label">🇹🇼 國健署建議</div>';
+  html += '<div class="rec-block"><span class="rec-source src-nhia">國健署 NHIA 114/04/22</span><div class="rec-text">' + primary.nhia + '</div></div>';
+
+  // Lung-RADS Management
+  html += '<div class="section-label">📌 Lung-RADS v2022 建議</div>';
+  html += '<div class="rec-block"><span class="rec-source src-lungrads">Lung-RADS v2022</span><div class="rec-text">' + primary.mgmt + '</div></div>';
+
+  // Immunocompromised note
+  if (globalContext === 'immunocomp') {
+    html += '<div class="rec-block" style="background:#ede7f6;border-color:#9c27b0;"><span class="rec-source" style="background:#d1c4e9;color:#4a2070;">Lung-RADS Note 10</span><div class="rec-text">免疫低下病人新出現結節：更傾向先歸 Category 0，1–3 個月追蹤後再重新分類。</div></div>';
+  }
+
+  // Copy text
+  var copyContent = buildCopyText(results, primary, highest);
+  html += '<div class="section-label">📋 可複製建議文字 EMR Text</div>';
+  html += '<div class="copy-area" id="copyText">' + escHtml(copyContent) + '</div>';
+  html += '<button class="btn-copy" id="copyBtn" onclick="copyText()">複製建議文字 Copy</button>';
+
+  showResult(html);
+}
+
+function buildCopyText(results, primary, highest) {
+  var typeLabel = {solid:'實質結節',partsolid:'部分實質結節',nonsolid:'非實質(毛玻璃)結節',airway:'氣道結節',cyst:'肺囊腫'};
+  var lines = ['LDCT 肺結節評估報告'];
+  results.forEach(function(r, i) {
+    var sizeStr = r.n.size !== null ? r.n.size.toFixed(1) + ' mm' : '—';
+    lines.push('結節' + (i+1) + '：' + (typeLabel[r.n.type]||r.n.type) + '，大小 ' + sizeStr + '，Lung-RADS ' + r.finalCat);
+  });
+  lines.push('');
+  lines.push('主分類（最高風險）：Lung-RADS ' + highest + '（' + catLabel(highest) + '）');
+  lines.push('');
+  lines.push('【建議處置】');
+  lines.push(primary.nhia);
+  lines.push('');
+  lines.push('（依據：衛福部國健署LDCT肺癌篩檢指引 114/04/22 第3版；ACR Lung-RADS v2022）');
+  return lines.join('\n');
+}
+
+function showResult(html) {
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  var rc = document.getElementById('resultContent');
+  rc.style.display = 'block';
+  rc.innerHTML = html;
+}
+
+function copyText() {
+  var el = document.getElementById('copyText');
+  if (!el) return;
+  navigator.clipboard.writeText(el.textContent).then(function() {
+    var btn = document.getElementById('copyBtn');
+    if (btn) { btn.textContent = '✓ 已複製 Copied!'; btn.classList.add('copied'); setTimeout(function(){ btn.textContent = '複製建議文字 Copy'; btn.classList.remove('copied'); }, 2000); }
+  });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function resetAll() {
+  nodules = [];
+  noduleCounter = 0;
+  document.getElementById('noduleList').innerHTML = '';
+  document.getElementById('resultPlaceholder').style.display = 'block';
+  document.getElementById('resultContent').style.display = 'none';
+  document.getElementById('resultContent').innerHTML = '';
+  globalContext = 'no';
+  document.getElementById('contextToggle').querySelectorAll('.toggle-btn').forEach(function(b,i){ b.classList.toggle('active', i===0); });
+  document.getElementById('inflammationInfo').classList.remove('show');
+  document.getElementById('immunocompInfo').classList.remove('show');
+  addNodule();
+}
+
+document.getElementById('addNoduleBtn').addEventListener('click', addNodule);
+document.getElementById('calcBtn').addEventListener('click', calculate);
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+
+// Init
+addNodule();
+</script>
+</body>
+</html>
