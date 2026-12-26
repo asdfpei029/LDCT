@@ -495,7 +495,7 @@ function classifyLungRADS(n) {
         if (size < 8) return {cat:'4A', desc:'New solid nodule ≥ 6 to < 8 mm'};
         return {cat:'4B', desc:'New solid nodule ≥ 8 mm'};
       }
-      if (changed === 'stable' || !growGt15) {
+      if (changed === 'stable') {
         if (size < 6) return {cat:'2', desc:'Solid nodule stable < 6 mm'};
         if (size >= 6 && size < 8) return {cat:'2', desc:'Solid nodule stable ≥ 6 to < 8 mm'};
         if (size >= 8 && size < 15) return {cat:'3', desc:'Solid nodule stable ≥ 8 mm (was 4A, now stable)'};
@@ -523,16 +523,20 @@ function classifyLungRADS(n) {
       }
     }
     if (mode === 'followup') {
+      if ((solid === null || solid === undefined) && !(changed === 'stable' && size < 6)) return {cat:'?', desc:'請輸入實心成分大小'};
       if (changed === 'stable') {
         if (size < 6) return {cat:'2', desc:'Part-solid stable < 6 mm'};
         if (size >= 6 && solid < 6) return {cat:'2', desc:'Part-solid stable, solid component < 6 mm'};
         if (size >= 6 && solid >= 6 && solid < 8) return {cat:'3', desc:'Part-solid stable, solid component 6–<8 mm'};
+        if (size >= 6 && solid >= 8) return {cat:'4B', desc:'Part-solid stable, solid component ≥ 8 mm（未證實良性前維持 4B）'};
+      }
+      if (changed === 'grow' && !growGt15) {
+        return {cat:'4B', desc:'Slow growing part-solid nodule (多次篩檢生長，但12個月內增幅 ≤ 1.5 mm)'};
       }
       if (changed === 'grow' || changed === 'new_nodule') {
-        if (size < 6) return {cat:'3', desc:'Part-solid new/growing < 6 mm total'};
-        if (size >= 6 && solid < 4) return {cat:'4A', desc:'Part-solid new/growing solid component < 4 mm'};
-        if (size >= 6 && solid >= 4 && solid < 8) return {cat:'4A', desc:'Part-solid new/growing solid component 4–<8 mm'};
-        if (size >= 6 && solid >= 8) return {cat:'4B', desc:'Part-solid new/growing solid component ≥ 8 mm'};
+        if (solid >= 4) return {cat:'4B', desc:'Part-solid new/growing solid component ≥ 4 mm'};
+        if (changed === 'new_nodule' && size < 6) return {cat:'3', desc:'New part-solid nodule < 6 mm total'};
+        return {cat:'4A', desc:'Part-solid new/growing solid component < 4 mm'};
       }
     }
   }
@@ -543,26 +547,28 @@ function classifyLungRADS(n) {
       return {cat:'3', desc:'Non-solid (GGN) ≥ 30 mm at baseline'};
     }
     if (mode === 'followup') {
-      if (changed === 'stable') {
-        if (size < 30) return {cat:'2', desc:'Non-solid (GGN) stable < 30 mm'};
+      if (changed === 'stable' || (changed === 'grow' && !growGt15)) {
+        if (size < 30) return {cat:'2', desc:'Non-solid (GGN) stable or slowly growing < 30 mm'};
         return {cat:'2', desc:'Non-solid (GGN) ≥ 30 mm stable or slowly growing'};
       }
       if (changed === 'grow' && growGt15) {
-        if (size < 30) return {cat:'3', desc:'Non-solid (GGN) growing, < 30 mm'};
-        return {cat:'4A', desc:'Non-solid (GGN) ≥ 30 mm growing'};
+        if (size < 30) return {cat:'2', desc:'Non-solid (GGN) growing, < 30 mm'};
+        return {cat:'4B', desc:'Non-solid (GGN) ≥ 30 mm growing（v2022 未列此情形，依 v2026 歸 4B）'};
       }
       if (changed === 'new_nodule') {
-        return {cat:'3', desc:'Non-solid (GGN) new nodule appeared'};
+        if (size < 30) return {cat:'2', desc:'New non-solid (GGN) < 30 mm'};
+        return {cat:'3', desc:'New non-solid (GGN) ≥ 30 mm'};
       }
     }
   }
 
   if (type === 'airway') {
     if (n.airwayLevel === 'subsegmental') {
+      if (mode === 'followup' && changed === 'grow') return {cat:'4B', desc:'Airway nodule subsegmental – growing（v2022 未列此情形，依 v2026 歸 4B）'};
       return {cat:'2', desc:'Airway nodule subsegmental – benign or infectious'};
     }
     if (n.airwayLevel === 'segmental') {
-      if (mode === 'new') return {cat:'4A', desc:'Airway nodule segmental or more proximal at baseline'};
+      if (mode === 'new' || changed === 'new_nodule') return {cat:'4A', desc:'Airway nodule segmental or more proximal at baseline or new'};
       if (changed === 'stable') return {cat:'4B', desc:'Airway nodule segmental – persistent, recommend bronchoscopy'};
       if (changed === 'grow') return {cat:'4B', desc:'Airway nodule segmental – growing'};
     }
@@ -572,12 +578,14 @@ function classifyLungRADS(n) {
     var cystType = n.cystType;
     if (cystType === 'thin') return {cat:'1', desc:'Thin-walled cyst – benign, not classified in Lung-RADS'};
     if (cystType === 'thick') {
-      if (mode === 'new') return {cat:'4A', desc:'Thick-walled cyst at baseline'};
-      if (changed === 'grow') return {cat:'4B', desc:'Thick-walled cyst with growing wall thickness/nodularity'};
+      if (mode === 'new' || changed === 'new_nodule') return {cat:'4A', desc:'Thick-walled cyst'};
+      if (changed === 'grow' && growGt15) return {cat:'4B', desc:'Thick-walled cyst with growing wall thickness/nodularity（若只有囊腔變大、壁沒有變厚，歸 3）'};
+      return {cat:'3', desc:'Thick-walled cyst, stable at 3-month follow-up (was 4A)'};
     }
     if (cystType === 'multilocular') {
-      if (mode === 'new') return {cat:'4A', desc:'Multilocular cyst at baseline'};
-      if (changed === 'grow') return {cat:'4B', desc:'Growing multilocular cyst'};
+      if (mode === 'new' || changed === 'new_nodule') return {cat:'4A', desc:'Multilocular cyst at baseline, or cyst that becomes multilocular'};
+      if (changed === 'grow' && growGt15) return {cat:'4B', desc:'Growing multilocular cyst, or increased loculation/opacity'};
+      return {cat:'3', desc:'Multilocular cyst, stable at 3-month follow-up (was 4A)'};
     }
   }
 
@@ -612,7 +620,8 @@ function nhiaRec(n, radsCat) {
       }
     }
     if (mode === 'followup') {
-      if (changed !== 'grow' || !growGt15) {
+      if (changed === 'grow' && !growGt15) return '增幅 ≤ 1.5 mm，未達國健署「變大」的定義；多次篩檢都在長大仍屬可疑，請轉介胸腔專科醫師評估。';
+      if (changed !== 'grow') {
         if (size < 6) return '每年 1 次 LDCT 追蹤（穩定）。';
         if (size >= 6 && size < 8) return '穩定，6 個月內 LDCT 追蹤（國健署第 3 版此大小未另列改為每年的時間）。';
         if (size >= 8) return '穩定：首次 3 個月追蹤無變化 → 6 個月內再追蹤 → 仍穩定則每年 1 次。';
@@ -624,6 +633,7 @@ function nhiaRec(n, radsCat) {
   }
 
   if (type === 'partsolid') {
+    if (solid === null && !(size < 6 && changed !== 'grow')) return '請輸入實心成分大小。';
     if (mode === 'new') {
       if (size < 6) return '每年 1 次 LDCT 追蹤。';
       if (size >= 6 && solid < 6) return '6 個月內 LDCT 追蹤。';
@@ -638,7 +648,9 @@ function nhiaRec(n, radsCat) {
         if (size < 6) return '每年 1 次 LDCT 追蹤（穩定）。';
         if (size >= 6 && solid < 6) return '每年 1 次 LDCT 追蹤（穩定）。';
         if (size >= 6 && solid >= 6 && solid < 8) return '6 個月內 LDCT 追蹤；若無變化則改為每年 1 次。';
+        if (size >= 6 && solid >= 8) return '國健署第 3 版沒有列出「實心部分 ≥ 8 mm 且穩定」的間隔，請轉介胸腔專科醫師評估。';
       }
+      if (changed === 'grow' && !growGt15) return '增幅 ≤ 1.5 mm，未達國健署「變大」的定義；多次篩檢都在長大仍屬可疑，請轉介胸腔專科醫師評估。';
       if (changed === 'grow' || changed === 'new_nodule') {
         if (size < 6) return '6 個月內 LDCT 追蹤。';
         if (size >= 6 && solid < 4) return '3 個月內 LDCT 追蹤。';
@@ -656,7 +668,7 @@ function nhiaRec(n, radsCat) {
       return '6 個月內 LDCT 追蹤；若出現實心成分，改按部分實質結節原則處置。';
     }
     if (mode === 'followup') {
-      if (changed === 'stable') {
+      if (changed === 'stable' || (changed === 'grow' && !growGt15)) {
         if (size < 20) return '每年 1 次 LDCT 追蹤（穩定）。';
         return '6 個月內 LDCT 追蹤；無變化則改為每年 1 次。';
       }
@@ -683,8 +695,8 @@ function nhiaRec(n, radsCat) {
   }
 
   if (type === 'cyst') {
-    if (n.cystType === 'thin') return '薄壁囊腫屬良性，無需特殊追蹤。';
-    return '依非典型肺囊腫原則追蹤；若有惡性特徵，轉介胸腔科評估。';
+    if (n.cystType === 'thin') return '國健署第 3 版沒有列出肺囊腫；薄壁囊腫 Lung-RADS 視為良性，不分類。';
+    return '國健署第 3 版沒有列出肺囊腫，請依下方 Lung-RADS 建議；有惡性特徵時轉介胸腔科評估。';
   }
 
   return '請確認輸入條件。';
@@ -1021,7 +1033,7 @@ function showInflammationResult() {
   var html =
     '<div class="rads-badge rads-0"><span class="rads-num">0</span><div class="rads-label">不完整 Incomplete<br/><small>疑感染/發炎</small></div></div>' +
     '<div class="section-label">🇹🇼 國健署建議</div>' +
-    '<div class="rec-block"><span class="rec-source src-nhia">國健署 NHIA</span><div class="rec-text">懷疑感染或發炎：依指引優先安排 <strong>1–3 個月內 LDCT</strong> 追蹤。追蹤後再依影像表現重新分類結節並決定後續處置。</div></div>' +
+    '<div class="rec-block"><span class="rec-source src-nhia">國健署 HPA</span><div class="rec-text">懷疑感染或發炎：依指引優先安排 <strong>1–3 個月內 LDCT</strong> 追蹤。追蹤後再依影像表現重新分類結節並決定後續處置。</div></div>' +
     '<div class="section-label">📌 Lung-RADS v2022</div>' +
     '<div class="rec-block"><span class="rec-source src-lungrads">Lung-RADS v2022 Note 10</span><div class="rec-text">Suspected infectious or inflammatory findings → Category 0 with 1–3 month follow-up LDCT. Re-classify after follow-up imaging.</div></div>' +
     '<div class="section-label">📋 可複製建議文字</div>' +
@@ -1054,7 +1066,7 @@ function renderResult(results, primary, highest) {
 
   // NHIA Recommendation
   html += '<div class="section-label">🇹🇼 國健署建議</div>';
-  html += '<div class="rec-block"><span class="rec-source src-nhia">國健署 NHIA 114/04/22</span><div class="rec-text">' + primary.nhia + '</div></div>';
+  html += '<div class="rec-block"><span class="rec-source src-nhia">國健署 HPA 114/04/22</span><div class="rec-text">' + primary.nhia + '</div></div>';
 
   // Lung-RADS Management
   html += '<div class="section-label">📌 Lung-RADS v2022 建議</div>';
