@@ -489,6 +489,12 @@ function classifyLungRADS(n) {
       if (size >= 15) return {cat:'4B', desc:'Solid nodule ≥ 15 mm at baseline'};
     }
     if (mode === 'followup') {
+      if (changed === 'new_nodule') {
+        if (size < 4) return {cat:'2', desc:'New solid nodule < 4 mm'};
+        if (size < 6) return {cat:'3', desc:'New solid nodule ≥ 4 to < 6 mm'};
+        if (size < 8) return {cat:'4A', desc:'New solid nodule ≥ 6 to < 8 mm'};
+        return {cat:'4B', desc:'New solid nodule ≥ 8 mm'};
+      }
       if (changed === 'stable' || !growGt15) {
         if (size < 6) return {cat:'2', desc:'Solid nodule stable < 6 mm'};
         if (size >= 6 && size < 8) return {cat:'2', desc:'Solid nodule stable ≥ 6 to < 8 mm'};
@@ -597,7 +603,7 @@ function nhiaRec(n, radsCat) {
   var risk = n.risk;
 
   if (type === 'solid') {
-    if (mode === 'new') {
+    if (mode === 'new' || changed === 'new_nodule') {
       if (size < 6) return '每年 1 次 LDCT 追蹤。';
       if (size >= 6 && size < 8) return '6 個月內 LDCT 追蹤。';
       if (size >= 8) {
@@ -606,12 +612,12 @@ function nhiaRec(n, radsCat) {
       }
     }
     if (mode === 'followup') {
-      if (!growGt15) {
+      if (changed !== 'grow' || !growGt15) {
         if (size < 6) return '每年 1 次 LDCT 追蹤（穩定）。';
         if (size >= 6 && size < 8) return '穩定，維持每年 1 次 LDCT 追蹤。';
         if (size >= 8) return '穩定，繼續追蹤；依個案決定間隔。';
       }
-      if (growGt15) {
+      if (changed === 'grow' && growGt15) {
         return '結節增大 > 1.5 mm，轉介胸腔科評估；' + (risk === 'high' ? '高風險傾向手術。' : '低風險 3 個月後 LDCT。');
       }
     }
