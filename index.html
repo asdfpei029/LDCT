@@ -614,8 +614,8 @@ function nhiaRec(n, radsCat) {
     if (mode === 'followup') {
       if (changed !== 'grow' || !growGt15) {
         if (size < 6) return '每年 1 次 LDCT 追蹤（穩定）。';
-        if (size >= 6 && size < 8) return '穩定，維持每年 1 次 LDCT 追蹤。';
-        if (size >= 8) return '穩定，繼續追蹤；依個案決定間隔。';
+        if (size >= 6 && size < 8) return '穩定，6 個月內 LDCT 追蹤（國健署第 3 版此大小未另列改為每年的時間）。';
+        if (size >= 8) return '穩定：首次 3 個月追蹤無變化 → 6 個月內再追蹤 → 仍穩定則每年 1 次。';
       }
       if (changed === 'grow' && growGt15) {
         return '結節增大 > 1.5 mm，轉介胸腔科評估；' + (risk === 'high' ? '高風險傾向手術。' : '低風險 3 個月後 LDCT。');
